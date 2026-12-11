@@ -26,8 +26,11 @@ jobs:
            distribution: "temurin"
            cache: "gradle"
 
-       - name: Build with Gradle
-         run: ./gradlew
+       - name: Build with Gradle (exclude fabric or Mod Loom projects)
+         run: ./gradlew build -x :fabric:compileJava -x :fabric:processResources -x :mod:compileJava -x :mod:processResources
+
+       - name: Find built JARs
+         run: find bootstrap -name "*.jar" -type f
 
        - name: Upload standalone jar artifact
          uses: actions/upload-artifact@v4
