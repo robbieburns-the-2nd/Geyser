@@ -18,15 +18,15 @@ rootProject.name = "geyser-parent"
 
 include(":ap")
 include(":api")
-include(":bungeecord")
+/* include(":bungeecord")
 include(":fabric")
 include(":gametest")
 include(":neoforge")
 include(":mod")
-include(":spigot")
+include(":spigot") */
 include(":standalone")
-include(":velocity")
-include(":viaproxy")
+/* include(":velocity")
+include(":viaproxy") */
 include(":common")
 include(":core")
 
