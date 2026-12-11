@@ -27,7 +27,7 @@ jobs:
            cache: "gradle"
 
        - name: Build with Gradle
-         run: ./gradlebuild
+         run: ./gradlew
 
        - name: Upload standalone jar artifact
          uses: actions/upload-artifact@v4
