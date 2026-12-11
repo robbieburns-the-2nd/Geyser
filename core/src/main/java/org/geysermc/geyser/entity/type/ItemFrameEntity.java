@@ -26,6 +26,7 @@
 package org.geysermc.geyser.entity.type;
 
 import lombok.Getter;
+import net.kyori.adventure.text.Component;
 import org.cloudburstmc.math.vector.Vector3i;
 import org.cloudburstmc.nbt.NbtMap;
 import org.cloudburstmc.nbt.NbtMapBuilder;
@@ -36,6 +37,7 @@ import org.cloudburstmc.protocol.bedrock.packet.UpdateBlockPacket;
 import org.geysermc.geyser.entity.spawn.EntitySpawnContext;
 import org.geysermc.geyser.session.GeyserSession;
 import org.geysermc.geyser.translator.item.ItemTranslator;
+import org.geysermc.geyser.translator.text.MessageTranslator;
 import org.geysermc.geyser.util.InteractionResult;
 import org.geysermc.geyser.util.InventoryUtils;
 import org.geysermc.mcprotocollib.protocol.data.game.entity.metadata.EntityMetadata;
@@ -114,15 +116,19 @@ public class ItemFrameEntity extends HangingEntity {
             builder.putByte("Count", (byte) itemData.getCount());
             NbtMap itemDataTag = itemData.getTag();
             if (itemDataTag != null) {
-                // Remove custom name that Geyser sets for items due to translating non-"custom_name" components
-                String customName = ItemTranslator.getCustomName(session, heldItem.getDataComponentsPatch(),
-                    session.getItemMappings().getMapping(heldItem), 'f', true, false);
-                if (customName == null) {
-                    // No custom name found, must modify tag if custom name exists
-                    NbtMapBuilder copy = itemDataTag.toBuilder();
+                // Java labels a framed item only when it has a custom name, with its plain hover name:
+                // https://mcsrc.dev/2/26.3/net/minecraft/client/renderer/entity/ItemFrameRenderer#L108
+                Component label = ItemTranslator.getJavaCustomName(heldItem.getDataComponentsPatch());
+                NbtMapBuilder copy = itemDataTag.toBuilder();
+                if (label == null) {
                     copy.remove("display"); // Also removes lore, but, should not matter
-                    itemDataTag = copy.build();
+                } else {
+                    NbtMap display = itemDataTag.getCompound("display", NbtMap.EMPTY);
+                    copy.putCompound("display", display.toBuilder()
+                        .putString("Name", MessageTranslator.convertMessage(label, session.locale()))
+                        .build());
                 }
+                itemDataTag = copy.build();
 
                 builder.put("tag", itemDataTag);
             }
@@ -173,7 +179,7 @@ public class ItemFrameEntity extends HangingEntity {
         builder.putInt("y", bedrockPosition.getY());
         builder.putInt("z", bedrockPosition.getZ());
         builder.putByte("isMovable", (byte) 1);
-        builder.putString("id", this.definition.entityType() == EntityType.GLOW_ITEM_FRAME ? "GlowItemFrame" : "ItemFrame");
+        builder.putString("id", this.javaDefinition.is(EntityType.GLOW_ITEM_FRAME) ? "GlowItemFrame" : "ItemFrame");
         return builder.build();
     }
 
@@ -219,7 +225,7 @@ public class ItemFrameEntity extends HangingEntity {
 
     private BlockDefinition buildBlockDefinition(Direction direction) {
         NbtMapBuilder blockBuilder = NbtMap.builder()
-            .putString("name", this.definition.entityType() == EntityType.GLOW_ITEM_FRAME ? "minecraft:glow_frame" : "minecraft:frame");
+            .putString("name", this.javaDefinition.is(EntityType.GLOW_ITEM_FRAME) ? "minecraft:glow_frame" : "minecraft:frame");
         NbtMapBuilder statesBuilder = NbtMap.builder()
             .putInt("facing_direction", direction.ordinal())
             .putByte("item_frame_map_bit", (byte) 0)
