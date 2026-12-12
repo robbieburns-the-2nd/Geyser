@@ -31,4 +31,4 @@ jobs:
          with:
            name: geyser-standalone-jar
            path: bootstrap/**/build/libs/*.jar
-           if-no-files-found: error1
+           if-no-files-found: error
