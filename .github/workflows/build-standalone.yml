@@ -10,7 +10,7 @@ jobs:
        - name: Checkout standalone tag and submodules
          uses: actions/checkout@v4
          with:
-           ref: standalone/2.10.0-b1159-e40f4e8
+           ref: standalone/1.26.21
            submodules: recursive
            
        - name: Set up JDK 21
